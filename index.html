@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harshada Kanade | Ultimate 3D Portfolio</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            /* Dark Luxury Mode */
+            --bg-color: #030303;
+            --primary-accent: #6b0f0f; /* Deep Wine Red */
+            --secondary-accent: #c5a028; /* Premium Gold */
+            --text-color: #ffffff;
+            --text-muted: #888888;
+            --glass-bg: rgba(15, 15, 15, 0.4);
+            --glass-border: rgba(197, 160, 40, 0.2);
+            --card-glow: rgba(107, 15, 15, 0.3);
+            --cursor-color: #c5a028;
+            --transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        [data-theme="light"] {
+            /* Light Luxury Mode */
+            --bg-color: #f7f7f7;
+            --primary-accent: #a52a2a;
+            --secondary-accent: #8b6d05;
+            --text-color: #111111;
+            --text-muted: #666666;
+            --glass-bg: rgba(255, 255, 255, 0.4);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --card-glow: rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Custom Cursor only */
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3, .logo {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* 3D Canvas Layer */
+        #main-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Custom Luxurious Cursor */
+        .cursor-outer {
+            position: fixed;
+            width: 35px;
+            height: 35px;
+            border: 1.5px solid var(--secondary-accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transition: width 0.3s, height 0.3s, background 0.3s;
+        }
+
+        .cursor-inner {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: var(--secondary-accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10001;
+            box-shadow: 0 0 15px var(--secondary-accent);
+        }
+
+        /* Scroll Progress bar */
+        .scroll-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-accent), var(--secondary-accent));
+            width: 0%;
+            z-index: 2000;
+        }
+
+        /* Sticky Glass Navbar */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: var(--secondary-accent);
+        }
+
+        .nav-items {
+            display: flex;
+            gap: 3rem;
+        }
+
+        .nav-items a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.6;
+            transition: var(--transition);
+        }
+
+        .nav-items a:hover {
+            opacity: 1;
+            color: var(--secondary-accent);
+        }
+
+        /* Sections */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        section {
+            padding: 10rem 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Hero */
+        #hero {
+            align-items: center;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 6rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(to bottom, #fff, #c5a028);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.8rem;
+            color: var(--text-muted);
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            margin-bottom: 3rem;
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 4rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top right, var(--card-glow), transparent);
+            pointer-events: none;
+        }
+
+        /* Section Headings */
+        .heading {
+            font-size: 3.5rem;
+            margin-bottom: 4rem;
+            text-transform: capitalize;
+            position: relative;
+            display: inline-block;
+        }
+
+        .heading::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100px;
+            height: 4px;
+            background: var(--secondary-accent);
+        }
+
+        /* Skills Grid */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .skill-box {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .skill-box ion-icon {
+            font-size: 4rem;
+            color: var(--secondary-accent);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Projects Grid */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 4rem;
+        }
+
+        .project-card h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--secondary-accent);
+        }
+
+        /* Timeline */
+        .timeline {
+            border-left: 2px solid var(--glass-border);
+            margin-left: 2rem;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 4rem;
+            margin-bottom: 5rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -11px;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            background: var(--secondary-accent);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--secondary-accent);
+        }
+
+        /* Contact Form */
+        .form-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--glass-border);
+            padding: 1.5rem 0;
+            color: var(--text-color);
+            font-size: 1.1rem;
+            outline: none;
+            margin-bottom: 3rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            border-color: var(--secondary-accent);
+        }
+
+        /* Buttons */
+        .lux-button {
+            display: inline-block;
+            padding: 1.2rem 3.5rem;
+            background: transparent;
+            border: 2px solid var(--secondary-accent);
+            color: var(--secondary-accent);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-decoration: none;
+            transition: var(--transition);
+            position: relative;
+            z-index: 1;
+        }
+
+        .lux-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 100%;
+            background: var(--secondary-accent);
+            z-index: -1;
+            transition: var(--transition);
+        }
+
+        .lux-button:hover::before {
+            width: 100%;
+        }
+
+        .lux-button:hover {
+            color: #000;
+        }
+
+        /* Theme Toggle */
+        .theme-btn {
+            position: fixed;
+            bottom: 3rem;
+            right: 3rem;
+            width: 60px;
+            height: 60px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--secondary-accent);
+            font-size: 1.8rem;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Scroll Top */
+        .scroll-top {
+            position: fixed;
+            bottom: 3rem;
+            left: 3rem;
+            width: 60px;
+            height: 60px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--secondary-accent);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .scroll-top.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #resume-trigger ion-icon {
+            margin-left: 10px;
+            vertical-align: middle;
+            font-size: 1.4rem;
+        }
+
+        /* Certificate Modal */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            backdrop-filter: blur(20px);
+        }
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            border: 2px solid var(--secondary-accent);
+            border-radius: 20px;
+            box-shadow: 0 0 50px var(--card-glow);
+            transform: scale(0.9);
+            transition: var(--transition);
+        }
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+        .close-modal {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            font-size: 3rem;
+            color: var(--secondary-accent);
+            cursor: pointer;
+        }
+        .timeline-item.clickable {
+            cursor: pointer !important;
+            transition: var(--transition);
+        }
+        .timeline-item.clickable:hover {
+            transform: translateX(10px);
+        }
+        .timeline-item.clickable:hover h3 {
+            text-shadow: 0 0 10px var(--secondary-accent);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .hero-title { font-size: 3.5rem; }
+            .nav-items { display: none; }
+            .heading { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <!-- 3D Layer -->
+    <canvas id="main-canvas"></canvas>
+
+    <!-- UI Overlay -->
+    <div class="scroll-bar"></div>
+    <div class="cursor-outer"></div>
+    <div class="cursor-inner"></div>
+
+    <nav>
+        <div class="nav-container">
+            <div class="logo">HARSHADA KANADE</div>
+            <div class="nav-items">
+                <a href="#hero">Intro</a>
+                <a href="#about">Excellence</a>
+                <a href="#pathway">Pathway</a>
+                <a href="#work">Portfolio</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Hero Section -->
+        <section id="hero">
+            <h1 class="hero-title">Harshada Kanade</h1>
+            <p class="hero-subtitle">Engineering the Future</p>
+            <div style="font-size: 1.5rem; color: var(--secondary-accent); height: 2rem;" id="type-text"></div>
+            <div style="margin-top: 4rem;">
+                <a href="#" class="lux-button" id="resume-trigger">Download Resume <ion-icon name="cloud-download-outline"></ion-icon></a>
+            </div>
+        </section>
+
+        <!-- Career Objective -->
+        <section id="objective">
+            <div class="glass-card" style="text-align: center;">
+                <h2 class="heading">Visionary Objective</h2>
+                <p style="font-size: 1.4rem; color: var(--text-muted); max-width: 800px; margin: 0 auto; line-height: 1.8;">
+                    "To dedicate my engineering expertise to building high-performance, intelligent software systems while continuously pushing the boundaries of Python and AI innovation."
+                </p>
+            </div>
+        </section>
+
+        <!-- About Me -->
+        <section id="about">
+            <div class="heading">About Her Path</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;">
+                <div>
+                    <p style="font-size: 1.2rem; margin-bottom: 2rem; color: var(--text-muted);">
+                        Harshada Kanade is a distinguished Computer Engineering graduate from the <strong>Rajiv Gandhi Institute of Technology</strong>. With a profound foundation in Python, Java, and automated testing, she bridges the gap between complex logic and elegant execution.
+                    </p>
+                    <p style="font-size: 1.2rem; color: var(--text-muted);">
+                        Her journey is marked by a <strong>87.09% Diploma merit</strong> and a passion for helping others through her role as an AI and Robotics Consultant at Create Mind Studio.
+                    </p>
+                </div>
+                <div class="glass-card" style="padding: 2rem; text-align: center;">
+                    <ion-icon name="ribbon-outline" style="font-size: 5rem; color: var(--secondary-accent); margin-bottom: 1rem;"></ion-icon>
+                    <h3>Computer Engineering</h3>
+                    <p>Academic Excellence</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Path to Excellence (Pathway) -->
+        <section id="pathway">
+            <h2 class="heading">Path to Excellence</h2>
+            <div class="timeline" style="margin: 0 auto; max-width: 900px;">
+                <div class="timeline-item clickable" id="cert-trigger">
+                    <h3 style="color: var(--secondary-accent);">AI & Robotics Exhibition Leader 🔍</h3>
+                    <p style="font-weight: 600; font-size: 1.1rem; margin: 0.5rem 0;">Certificate: Leadership & Coordination (2025-2026)</p>
+                    <p style="color: var(--text-muted);">Acknowledged for exceptional leadership in conducting the AI & Robotics Exhibition. (Click to view Certificate)</p>
+                </div>
+                <div class="timeline-item">
+                    <h3 style="color: var(--secondary-accent);">Bachelors in Engineering</h3>
+                    <p style="font-weight: 600; font-size: 1.1rem; margin: 0.5rem 0;">Computer Engineering (2022 - 2025)</p>
+                    <p style="color: var(--text-muted);">Rajiv Gandhi Institute of Technology | Distinction Candidate</p>
+                </div>
+                <div class="timeline-item">
+                    <h3 style="color: var(--secondary-accent);">Diploma</h3>
+                    <p style="font-weight: 600; font-size: 1.1rem; margin: 0.5rem 0;">Computer Engineering (2019 - 2022)</p>
+                    <p style="color: var(--text-muted);">KVMIT | Academic achievement with 87.09% merit.</p>
+                </div>
+                <div class="timeline-item">
+                    <h3 style="color: var(--secondary-accent);">Secondary School Certificate (SSC)</h3>
+                    <p style="font-weight: 600; font-size: 1.1rem; margin: 0.5rem 0;">Utkarsh Vidyalaya</p>
+                    <p style="color: var(--text-muted);">Foundation of excellence and analytical thinking.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Career Evolution -->
+        <section id="experience">
+            <h2 class="heading">Current Mission</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <h3 style="color: var(--secondary-accent); font-size: 1.8rem;">AI & Robotics Consultant</h3>
+                    <p style="font-weight: 600; font-size: 1.1rem; margin: 0.5rem 0;">Create Mind Studio | 2025 - Present</p>
+                    <p style="color: var(--text-muted);">Directing workshops on AI, ML, and Robotics, mentoring future engineers, and guiding innovation projects.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Academic Projects -->
+        <section id="work">
+            <h2 class="heading">Academic Projects</h2>
+            <div class="projects-grid">
+                <div class="glass-card project-card">
+                    <h3>Help Desk System</h3>
+                    <p>A sophisticated Java-based management system with MySQL backend for support ticket tracking.</p>
+                </div>
+                <div class="glass-card project-card">
+                    <h3>Resume Screening System</h3>
+                    <p>Intelligent Python tool utilizing keyword matching to optimize recruitment workflows.</p>
+                </div>
+                <div class="glass-card project-card">
+                    <h3>Hello History Chatbot</h3>
+                    <p>Engaging Flask-driven chatbot providing historical insights through structured data nodes.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Persistent Elements -->
+    <div class="modal" id="cert-modal">
+        <span class="close-modal">&times;</span>
+        <img src="certificate.png" class="modal-content" alt="AI & Robotics Certification">
+    </div>
+
+    <div class="modal" id="resume-modal">
+        <span class="close-modal">&times;</span>
+        <div class="modal-content glass-card" style="max-width: 900px; padding: 2rem; overflow-y: auto; background: rgba(0,0,0,0.8); text-align: center;">
+            <img src="resume.png" alt="Harshada Kanade Resume" style="width: 100%; border-radius: 10px; margin-bottom: 2rem; border: 1px solid var(--secondary-accent);">
+            <div style="text-align: center;">
+                <a href="resume.png" download="Harshada_Kanade_Resume.png" class="lux-button">Download Resume <ion-icon name="download-outline"></ion-icon></a>
+            </div>
+        </div>
+    </div>
+
+    <button class="theme-btn"><ion-icon name="moon-outline"></ion-icon></button>
+    <div class="scroll-top"><ion-icon name="arrow-up-outline"></ion-icon></div>
+
+    <script>
+        // --- LUXURY CURSOR ---
+        const cOuter = document.querySelector('.cursor-outer');
+        const cInner = document.querySelector('.cursor-inner');
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(cInner, { x: e.clientX, y: e.clientY, duration: 0, ease: "none" });
+            gsap.to(cOuter, { x: e.clientX - 17.5, y: e.clientY - 17.5, duration: 0.15 });
+        });
+
+        // --- THREE.JS ADVANCED BACKGROUND ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('main-canvas'), antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Group for parallax
+        const backgroundGroup = new THREE.Group();
+        scene.add(backgroundGroup);
+
+        // Tech Sphere (Central Hero Asset)
+        const techGroup = new THREE.Group();
+        const sphereGeo = new THREE.SphereGeometry(2, 32, 32);
+        const sphereMat = new THREE.MeshPhongMaterial({ color: 0xc5a028, wireframe: true, transparent: true, opacity: 0.15 });
+        const techSphere = new THREE.Mesh(sphereGeo, sphereMat);
+        techGroup.add(techSphere);
+        
+        // Inner glowing core
+        const coreGeo = new THREE.IcosahedronGeometry(0.8, 1);
+        const coreMat = new THREE.MeshBasicMaterial({ color: 0x6b0f0f, wireframe: true });
+        const core = new THREE.Mesh(coreGeo, coreMat);
+        techGroup.add(core);
+
+        scene.add(techGroup);
+        techGroup.position.set(2, 0, 0);
+
+        // Floating Blobs (Glass-like)
+        const blobs = [];
+        const blobGeo = new THREE.SphereGeometry(1, 16, 16);
+        for(let i=0; i<12; i++) {
+            const mat = new THREE.MeshPhysicalMaterial({ 
+                color: i % 2 === 0 ? 0x6b0f0f : 0xc5a028,
+                roughness: 0,
+                transmission: 0.9,
+                thickness: 0.5,
+                transparent: true,
+                opacity: 0.3
+            });
+            const blob = new THREE.Mesh(blobGeo, mat);
+            blob.position.set((Math.random()-0.5)*15, (Math.random()-0.5)*15, (Math.random()-0.5)*10);
+            blob.scale.setScalar(Math.random() * 0.5 + 0.2);
+            backgroundGroup.add(blob);
+            blobs.push(blob);
+        }
+
+        // Lighting
+        const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambient);
+        const pLight = new THREE.PointLight(0xc5a028, 2);
+        pLight.position.set(5, 5, 5);
+        scene.add(pLight);
+
+        camera.position.z = 8;
+
+        // Animation Loop
+        let mouseX = 0, mouseY = 0;
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth) - 0.5;
+            mouseY = (e.clientY / window.innerHeight) - 0.5;
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            techGroup.rotation.y += 0.005;
+            techGroup.rotation.x += 0.002;
+            
+            blobs.forEach((b, i) => {
+                b.position.y += Math.sin(Date.now()*0.001 + i)*0.005;
+                b.rotation.z += 0.01;
+            });
+
+            // Interactive parallax
+            gsap.to(backgroundGroup.rotation, { x: mouseY * 0.2, y: mouseX * 0.2, duration: 1 });
+            gsap.to(techGroup.position, { x: 2 + mouseX * 2, y: -mouseY * 2, duration: 1.5 });
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // --- GSAP & UI LOGIC ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Entrance
+        gsap.from(".hero-title", { opacity: 0, y: 50, duration: 1.5, delay: 0.5 });
+        gsap.from(".hero-subtitle", { opacity: 0, y: 30, duration: 1.5, delay: 0.8 });
+
+        // Scroll animations
+        document.querySelectorAll('section').forEach(sec => {
+            gsap.from(sec, { 
+                scrollTrigger: { trigger: sec, start: "top 80%" },
+                opacity: 0, scale: 0.95, y: 50, duration: 1.2
+            });
+        });
+
+        // Theme Toggle
+        const themeBtn = document.querySelector('.theme-btn');
+        themeBtn.addEventListener('click', () => {
+            const isDark = document.body.getAttribute('data-theme') !== 'light';
+            document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            themeBtn.querySelector('ion-icon').setAttribute('name', isDark ? 'sunny-outline' : 'moon-outline');
+            
+            // 3D Color Shift
+            gsap.to(techSphere.material.color, { r: isDark ? 0.6 : 0.8, g: isDark ? 0.4 : 0.6, b: 0, duration: 1 });
+        });
+
+        // Scrolling tracking
+        window.addEventListener('scroll', () => {
+            const winScroll = document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.querySelector(".scroll-bar").style.width = scrolled + "%";
+            
+            const scrollTop = document.querySelector('.scroll-top');
+            if(winScroll > 400) scrollTop.classList.add('active');
+            else scrollTop.classList.remove('active');
+        });
+
+        // Typing Effect
+        const words = ["Python Specialist", "Java Developer", "QA Engineer", "AI/ML Consultant"];
+        let i=0, j=0, currentWord="", isDeleting=false;
+        function type() {
+            currentWord = words[i];
+            if(isDeleting) {
+                document.getElementById('type-text').textContent = currentWord.substring(0, j-1);
+                j--;
+            } else {
+                document.getElementById('type-text').textContent = currentWord.substring(0, j+1);
+                j++;
+            }
+            if(!isDeleting && j === currentWord.length) { isDeleting = true; setTimeout(type, 2000); }
+            else if(isDeleting && j === 0) { isDeleting = false; i = (i+1)%words.length; setTimeout(type, 500); }
+            else setTimeout(type, isDeleting ? 50 : 100);
+        }
+        type();
+
+        // Responsiveness
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Certificate Modal Logic
+        const modal = document.getElementById('cert-modal');
+        const trigger = document.getElementById('cert-trigger');
+        const close = document.querySelector('.close-modal');
+
+        trigger.addEventListener('click', () => {
+            modal.classList.add('active');
+            cOuter.style.display = 'none'; // Hide custom cursor over modal for better visibility
+            cInner.style.display = 'none';
+            document.body.style.cursor = 'auto';
+        });
+
+        close.addEventListener('click', () => {
+            modal.classList.remove('active');
+            cOuter.style.display = 'block';
+            cInner.style.display = 'block';
+            document.body.style.cursor = 'none';
+        });
+
+        modal.addEventListener('click', (e) => {
+            if(e.target === modal) close.click();
+        });
+
+        // Resume Modal Logic
+        const rModal = document.getElementById('resume-modal');
+        const rTrigger = document.getElementById('resume-trigger');
+        const rClose = rModal.querySelector('.close-modal');
+
+        rTrigger.addEventListener('click', (e) => {
+            e.preventDefault();
+            rModal.classList.add('active');
+            cOuter.style.display = 'none';
+            cInner.style.display = 'none';
+            document.body.style.cursor = 'auto';
+        });
+
+        rClose.addEventListener('click', () => {
+            rModal.classList.remove('active');
+            cOuter.style.display = 'block';
+            cInner.style.display = 'block';
+            document.body.style.cursor = 'none';
+        });
+
+        rModal.addEventListener('click', (e) => {
+            if(e.target === rModal) rClose.click();
+        });
+    </script>
+</body>
+</html>
